@@ -1,8 +1,101 @@
 import { ensureUserExists } from "@/lib/users";
+import { db } from "@/lib/db";
+import { forms } from "@/../db/schema";
+import { auth } from "@/lib/auth";
+import { eq } from "drizzle-orm";
+import Link from "next/link";
+import { togglePublish } from "./actions";
+import { CopyButton } from "@/components/ui/copy-button";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 const Page = async () => {
   await ensureUserExists();
-  return <div className="p-6">Dashboard</div>;
+  const { userId } = await auth();
+  if (!userId) return <div className="p-6">Please sign in.</div>;
+
+  const rows = await db.select().from(forms).where(eq(forms.userId, userId));
+
+  return (
+    <div className="p-6 space-y-4">
+      <div className="text-xl font-semibold">Your Forms</div>
+      {rows.length === 0 ? (
+        <div className="text-sm text-muted-foreground">No forms yet.</div>
+      ) : (
+        <Table className="border rounded-md">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Created</TableHead>
+              <TableHead>Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((f: any) => {
+              const isPublished = !!f.isPublished;
+              const created = f.createdAt
+                ? new Date(f.createdAt).toLocaleString()
+                : "-";
+              const shareUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/form/${f.id}`;
+              return (
+                <TableRow key={f.id}>
+                  <TableCell>
+                    <Link
+                      className="underline"
+                      href={`/dashboard/form/${f.id}`}
+                    >
+                      {f.name}
+                    </Link>
+                  </TableCell>
+                  <TableCell>
+                    {isPublished ? (
+                      <span className="text-green-600">Published</span>
+                    ) : (
+                      <span className="text-muted-foreground">Draft</span>
+                    )}
+                  </TableCell>
+                  <TableCell>{created}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <form
+                        action={async () => {
+                          "use server";
+                          await togglePublish(f.id);
+                        }}
+                      >
+                        <button
+                          className="px-3 py-1 border rounded-md"
+                          type="submit"
+                        >
+                          {isPublished ? "Unpublish" : "Publish"}
+                        </button>
+                      </form>
+                      <CopyButton text={shareUrl} disabled={!isPublished} />
+                      <Link
+                        className="px-3 py-1 border rounded-md bg-secondary"
+                        href={`/dashboard/form/${f.id}/responses`}
+                      >
+                        View responses
+                      </Link>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+          <TableCaption>Showing {rows.length} form(s)</TableCaption>
+        </Table>
+      )}
+    </div>
+  );
 };
 
 export default Page;

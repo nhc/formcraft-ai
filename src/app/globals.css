@@ -119,8 +119,20 @@
   body {
     @apply bg-background text-foreground;
   }
+  button,
+  [role="button"],
+  input[type="button"],
+  input[type="submit"] {
+    @apply cursor-pointer;
+  }
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  input[type="button"]:disabled,
+  input[type="submit"]:disabled {
+    @apply cursor-not-allowed;
+  }
 }
 
 .button {
-  cursor: pointer;
+  @apply !cursor-pointer;
 }

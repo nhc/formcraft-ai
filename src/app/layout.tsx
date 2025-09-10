@@ -10,6 +10,8 @@ import {
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeToggle } from "./ThemeToggle";
+import { DrumIcon } from "lucide-react";
+import Link from "next/link";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,13 +39,26 @@ export default function RootLayout({
         <body
           className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >
-          <header className="p-4 border-b flex items-center justify-between">
-            <div className="font-medium">FormCraft</div>
+          <header className="h-16 p-4 border-b flex items-center justify-between">
+            <div className="font-medium flex items-center gap-2">
+              <Link href="/" className="flex items-center gap-2">
+                <DrumIcon className="w-8 h-8" /> FormCraft.ai
+              </Link>
+            </div>
+            <div className="flex items-center gap-2">
+              <SignedIn>
+                <Link href="/dashboard">Dashboard</Link>
+              </SignedIn>
+            </div>
             <div className="flex items-center gap-3">
               <ThemeToggle />
               <SignedOut>
-                <SignInButton />
-                <SignUpButton />
+                <div className="border rounded-md p-2">
+                  <SignInButton />
+                </div>
+                <div className="border rounded-md p-2">
+                  <SignUpButton />
+                </div>
               </SignedOut>
               <SignedIn>
                 <UserButton />
