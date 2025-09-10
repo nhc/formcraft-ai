@@ -24,7 +24,7 @@ export const POST = async (req: NextRequest) => {
       "Use kebab-case or camelCase for field names; must start with a letter.",
       "When user input is ambiguous or missing constraints (e.g. rating could be 1-5 or 1-10), populate followUps with clear, concise questions and suggested options if applicable. When fully specified, you may omit followUps.",
       "Include a concise humanisedDescription explaining the current form in natural language when helpful; keep it under 80 words. Include the field names in the description.",
-      "If a field has a fixed set of options or an obvious finite numeric range (e.g., 1-5, 1-10), USE type 'select' and provide explicit options. Do NOT use open text, number, or textarea inputs in these cases.",
+      "If a field has a fixed set of options or an obvious finite numeric range (e.g., 1-5, 1-10, age, gender, etc.), USE type 'select' and provide explicit options. Do NOT use open text, number, or textarea inputs in these cases.",
     ].join(" "),
   });
 

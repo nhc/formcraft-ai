@@ -13,10 +13,7 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const schema = (form as any)?.schema ?? null;
   return (
     <div className="p-6 space-y-4">
-      <Link className="text-sm underline" href="/dashboard">
-        ← Back to Dashboard
-      </Link>
-      <div className="text-xl font-semibold">Form Builder</div>
+      <div className="text-2xl font-semibold">Form Builder</div>
       <Builder formId={id} />
       {/* TODO: pass initial name/schema to Builder when wiring full state */}
     </div>

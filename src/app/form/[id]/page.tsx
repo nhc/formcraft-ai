@@ -6,10 +6,19 @@ import { PublicForm } from "@/components/form/PublicForm";
 const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
   const [form] = await db.select().from(forms).where(eq(forms.id, id)).limit(1);
-  if (!form || !form.isPublished) {
+  if (!form) {
     return (
       <div className="p-6">
         <div className="text-sm text-muted-foreground">Form not found.</div>
+      </div>
+    );
+  }
+  if (!(form as any).isPublished) {
+    return (
+      <div className="p-6">
+        <div className="text-sm text-muted-foreground">
+          This form is not published.
+        </div>
       </div>
     );
   }

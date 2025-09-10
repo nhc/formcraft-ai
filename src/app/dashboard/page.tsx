@@ -7,6 +7,8 @@ import Link from "next/link";
 import { togglePublish } from "./actions";
 import { CopyButton } from "@/components/ui/copy-button";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { FilePlus2 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -34,7 +36,24 @@ const Page = async () => {
 
   return (
     <div className="p-6 space-y-4">
-      <div className="text-xl font-semibold">Your Forms</div>
+      <div className="flex items-center justify-between">
+        <div className="text-xl font-semibold">Your Forms</div>
+        <form
+          action={async () => {
+            "use server";
+            const id = crypto.randomUUID();
+            redirect(`/dashboard/form/${id}`);
+          }}
+        >
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-md bg-blue-600 text-white font-semibold flex items-center gap-2"
+          >
+            <FilePlus2 className="h-4 w-4" />
+            Create New Form
+          </button>
+        </form>
+      </div>
       {rows.length === 0 ? (
         <div className="text-sm text-muted-foreground">No forms yet.</div>
       ) : (
