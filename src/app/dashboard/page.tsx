@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { togglePublish } from "./actions";
 import { CopyButton } from "@/components/ui/copy-button";
+import { headers } from "next/headers";
 import {
   Table,
   TableBody,
@@ -22,6 +23,14 @@ const Page = async () => {
   if (!userId) return <div className="p-6">Please sign in.</div>;
 
   const rows = await db.select().from(forms).where(eq(forms.userId, userId));
+  const hdrs = await headers();
+  const host =
+    hdrs.get("x-forwarded-host") ?? hdrs.get("host") ?? "localhost:3000";
+  const proto =
+    hdrs.get("x-forwarded-proto") ??
+    (host.includes("localhost") ? "http" : "https");
+  const envBase = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
+  const baseUrl = envBase || `${proto}://${host}`;
 
   return (
     <div className="p-6 space-y-4">
@@ -44,7 +53,7 @@ const Page = async () => {
               const created = f.createdAt
                 ? new Date(f.createdAt).toLocaleString()
                 : "-";
-              const shareUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/form/${f.id}`;
+              const shareUrl = `${baseUrl}/form/${f.id}`;
               return (
                 <TableRow key={f.id}>
                   <TableCell>
