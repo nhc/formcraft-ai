@@ -92,7 +92,7 @@ const Page = async () => {
                   </TableCell>
                   <TableCell>{created}</TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 justify-end w-full">
                       <form
                         action={async () => {
                           "use server";

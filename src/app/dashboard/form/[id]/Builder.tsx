@@ -7,6 +7,7 @@ import {
 } from "@/components/ai-elements/conversation";
 import { Message, MessageContent } from "@/components/ai-elements/message";
 import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Preview } from "./Preview";
 import { saveFormSchema } from "./actions";
 import { strictFormSchema } from "@/lib/form-schema";
@@ -14,6 +15,7 @@ import { strictFormSchema } from "@/lib/form-schema";
 type BuilderProps = { formId: string };
 
 export const Builder = ({ formId }: BuilderProps) => {
+  const router = useRouter();
   const {
     completion,
     input,
@@ -143,6 +145,7 @@ export const Builder = ({ formId }: BuilderProps) => {
     }
     startTransition(async () => {
       await saveFormSchema(formId, formName, parsedResult.schema);
+      router.push("/dashboard");
     });
   };
 
@@ -179,6 +182,13 @@ export const Builder = ({ formId }: BuilderProps) => {
                   </MessageContent>
                 </Message>
               ))}
+              {isLoading && (
+                <Message from={"assistant"}>
+                  <MessageContent>
+                    <span className="whitespace-pre-wrap break-words">...</span>
+                  </MessageContent>
+                </Message>
+              )}
             </div>
           </ConversationContent>
         </Conversation>
