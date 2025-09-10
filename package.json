@@ -10,9 +10,13 @@
     "db:push": "drizzle-kit push"
   },
   "dependencies": {
+    "@ai-sdk/openai": "^2.0.27",
+    "@ai-sdk/react": "^2.0.39",
     "@clerk/nextjs": "^6.31.10",
     "@hookform/resolvers": "^5.2.1",
     "@neondatabase/serverless": "^1.0.1",
+    "@radix-ui/react-avatar": "^1.1.10",
+    "@radix-ui/react-slot": "^1.2.3",
     "ai": "^5.0.39",
     "ai-elements": "^1.1.2",
     "autoprefixer": "^10.4.21",
@@ -27,6 +31,7 @@
     "react-dom": "19.1.0",
     "react-hook-form": "^7.62.0",
     "tailwind-merge": "^3.3.1",
+    "use-stick-to-bottom": "^1.1.1",
     "zod": "^4.1.5"
   },
   "devDependencies": {
