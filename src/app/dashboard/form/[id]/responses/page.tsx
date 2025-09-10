@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/table";
 import { BarChart3, CheckCircle2, CalendarDays } from "lucide-react";
 import { RealtimeTotal } from "./RealtimeTotal";
+import { Suspense } from "react";
 
 const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
@@ -84,7 +85,11 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <BarChart3 className="h-4 w-4" /> Total submissions
           </div>
-          <RealtimeTotal formId={id} initial={total} />
+          <Suspense
+            fallback={<div className="text-2xl font-semibold">{total}</div>}
+          >
+            <RealtimeTotal formId={id} initial={total} />
+          </Suspense>
         </div>
         <div className="rounded-md border p-4">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -116,7 +121,7 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
               <TableHead>Submitted</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <TableBody id="responses-body">
             {responses.map((r: any) => (
               <TableRow key={r.id}>
                 {fields.map((f: any) => (
