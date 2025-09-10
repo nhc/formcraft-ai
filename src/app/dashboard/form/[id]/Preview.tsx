@@ -10,16 +10,11 @@ export const Preview = ({ schema }: PreviewProps) => {
   const fields: Array<any> = Array.isArray(schema?.fields) ? schema.fields : [];
 
   const onSubmit = (data: any) => {
-    console.log("preview submit", data);
+    return false;
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
-      {fields.length === 0 && (
-        <div className="text-sm text-muted-foreground">
-          No fields to render yet.
-        </div>
-      )}
       {fields.map((f, idx) => {
         const key = f.name ?? `field_${idx}`;
         if (f.type === "textarea") {
@@ -69,7 +64,7 @@ export const Preview = ({ schema }: PreviewProps) => {
       })}
       {fields.length > 0 && (
         <button className="px-4 py-2 border rounded-md" type="submit">
-          Submit (Preview)
+          Submit
         </button>
       )}
     </form>

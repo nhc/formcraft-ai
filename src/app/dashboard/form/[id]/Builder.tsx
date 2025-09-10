@@ -67,6 +67,7 @@ export const Builder = ({ formId }: BuilderProps) => {
   }, [completion]);
 
   const [formName, setFormName] = useState("");
+  const [nameError, setNameError] = useState("");
   type Role = "user" | "assistant";
   const [chat, setChat] = useState<Array<{ role: Role; content: string }>>([]);
   const [isPending, startTransition] = useTransition();
@@ -136,12 +137,12 @@ export const Builder = ({ formId }: BuilderProps) => {
 
   const handleSave = () => {
     if (!parsedResult.schema) return;
+    if (!formName.trim()) {
+      setNameError("Please enter a form name.");
+      return;
+    }
     startTransition(async () => {
-      await saveFormSchema(
-        formId,
-        formName || "Untitled Form",
-        parsedResult.schema
-      );
+      await saveFormSchema(formId, formName, parsedResult.schema);
     });
   };
 
@@ -163,32 +164,9 @@ export const Builder = ({ formId }: BuilderProps) => {
     });
   };
 
-  const handleSelectFollowUp = (question: string, option: any) => {
-    const label =
-      typeof option === "string"
-        ? option
-        : (option?.label ?? String(option?.value ?? ""));
-    const value =
-      typeof option === "string"
-        ? option
-        : (option?.value ?? option?.label ?? "");
-    const userReply = `${question}: ${label}`;
-    const nextChat: Array<{ role: Role; content: string }> = [
-      ...chat,
-      { role: "user" as Role, content: userReply },
-    ];
-    setChat(nextChat);
-    complete(userReply, { body: { messages: nextChat } }).then((res) => {
-      const raw = res || completion || "";
-      const follow = extractFollowUpsText(raw);
-      const display = follow || extractHumanisedDescription(raw);
-      setChat((prev) => [...prev, { role: "assistant", content: display }]);
-    });
-  };
-
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div className="rounded-md h-[50vh] flex flex-col bg-muted/30 p-2">
+      <div className="rounded-md h-[50vh] flex flex-col bg-muted/30 p-2 border">
         <Conversation className="flex-1">
           <ConversationContent>
             <div className="space-y-2">
@@ -204,7 +182,10 @@ export const Builder = ({ formId }: BuilderProps) => {
             </div>
           </ConversationContent>
         </Conversation>
-        <form onSubmit={handleFormSubmit} className="border-t p-2 flex gap-2 ">
+        <form
+          onSubmit={handleFormSubmit}
+          className="border-t p-2 flex gap-2 items-center"
+        >
           <textarea
             value={input}
             onChange={handleInputChange}
@@ -214,78 +195,55 @@ export const Builder = ({ formId }: BuilderProps) => {
           <button
             type="submit"
             disabled={isLoading}
-            className="px-4 py-2 border rounded-md cursor-pointer bg-blue-500 text-primary-foreground font-semibold"
+            className="px-4 py-2 border rounded-md cursor-pointer bg-blue-500 text-white font-semibold max-h-fit"
           >
             Send
           </button>
         </form>
       </div>
-      <div className="rounded-md p-3 bg-muted/30 space-y-3">
+      <div className="rounded-md p-3 bg-muted/30 space-y-3 flex flex-col justify-between border">
         <div className="grid gap-2">
           <label className="text-sm font-medium">Form name</label>
           <input
             className="px-3 py-2 border rounded-md"
             value={formName}
-            onChange={(e) => setFormName(e.target.value)}
+            onChange={(e) => {
+              setFormName(e.target.value);
+              if (nameError) setNameError("");
+            }}
             placeholder="Untitled Form"
           />
+          {nameError && <div className="text-red-500 text-sm">{nameError}</div>}
         </div>
-        <div className="font-semibold mt-3 mb-2">Live Preview</div>
-        <div className="border rounded-md bg-card shadow-sm p-4">
-          {!parsedResult.schema ? (
-            <div className="text-sm text-muted-foreground">
-              No schema yet. Ask AI to create fields.
-            </div>
-          ) : (
-            <Preview schema={parsedResult.schema} />
-          )}
-          {completion && !parsedResult.ok && (
-            <div className="mt-3 animate-pulse space-y-2">
-              <div className="h-4 bg-muted rounded" />
-              <div className="h-4 bg-muted rounded w-5/6" />
-              <div className="h-8 bg-muted rounded" />
-            </div>
-          )}
+        <div className="flex-1">
+          <div className="font-semibold mt-3 mb-2">Live Preview</div>
+          <div className="border rounded-md bg-card shadow-sm p-4">
+            {Array.isArray(parsedResult.followUps) &&
+            parsedResult.followUps.length > 0 ? (
+              <div className="text-sm text-muted-foreground">
+                Answer the follow-up questions to continue.
+              </div>
+            ) : !parsedResult.schema && !isLoading ? (
+              <div className="text-sm text-muted-foreground">
+                No schema yet. Ask AI to create fields.
+              </div>
+            ) : (
+              <Preview schema={parsedResult.schema} />
+            )}
+            {completion && !parsedResult.ok && (
+              <div className="mt-3 animate-pulse space-y-2">
+                <div className="h-4 bg-muted rounded" />
+                <div className="h-4 bg-muted rounded w-5/6" />
+                <div className="h-8 bg-muted rounded" />
+              </div>
+            )}
+          </div>
         </div>
-
-        {Array.isArray(parsedResult.followUps) &&
-          parsedResult.followUps.length > 0 && (
-            <div className="border rounded-md bg-card shadow-sm p-4 space-y-3">
-              <div className="text-sm font-medium">Follow-up questions</div>
-              {parsedResult.followUps.map((fu: any, i: number) => (
-                <div key={i} className="space-y-2">
-                  <div className="text-sm">{fu?.question}</div>
-                  {Array.isArray(fu?.options) && fu.options.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {fu.options.map((opt: any, j: number) => {
-                        const label =
-                          typeof opt === "string"
-                            ? opt
-                            : (opt?.label ?? String(opt?.value ?? ""));
-                        return (
-                          <button
-                            key={j}
-                            type="button"
-                            className="px-3 py-1.5 border rounded-md text-sm"
-                            onClick={() =>
-                              handleSelectFollowUp(fu.question, opt)
-                            }
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        <div className="pt-2">
+        <div className="pt-2 flex justify-end">
           <button
             disabled={!parsedResult.schema || isPending}
             onClick={handleSave}
-            className="px-4 py-2 border rounded-md"
+            className="px-4 py-2 border rounded-md bg-blue-500 font-semibold text-white"
           >
             {isPending ? "Saving..." : "Save"}
           </button>
