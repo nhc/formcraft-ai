@@ -2,9 +2,15 @@
 
 AI‑powered form builder and response collection app built with Next.js, Clerk, Drizzle ORM, Neon Postgres, Tailwind CSS, and OpenAI.
 
+[Live Preview](https://formcraft-ai.last20.net/)
+
+[Demo Video]()
+
+[Testing Video]()
+
 ### Features
 
-- **AI form builder**: Chat to describe your form; the AI returns a strict JSON schema. See a **live preview** as the schema streams in.
+- **AI form builder**: Chat to describe your form; the AI returns a strict JSON schema. See a [Live Preview](https://formcraft-ai.last20.net/) as the schema streams in.
 - **Save & manage forms**: Persist schemas, name forms, and manage **publish/unpublish** state.
 - **Public forms**: Share a link (read-only, no auth) that renders inputs from the saved schema and validates required fields.
 - **Responses & analytics**:
@@ -146,9 +152,70 @@ pnpm eval:dev      # Run evalite watcher (optional/dev-only)
 
 ---
 
+## Evalite: LLM‑as‑a‑Judge Evals
+
+This repo includes Evalite tests that exercise the AI form builder end‑to‑end and score outputs.
+
+- Location: `src/tests/form-builder.eval.ts`
+- Model: uses the Vercel AI SDK with OpenAI (`gpt-4`)
+- Scoring: a structural scorer checks that outputs are strict JSON with a valid `schema.fields` array; you can add additional scorers (including LLM‑as‑a‑judge) easily.
+
+### Run the evals
+
+```bash
+pnpm eval:dev   # watches and runs evals on change
+# or, once-off:
+npx evalite run src/tests/form-builder.eval.ts
+```
+
+Requires `OPENAI_API_KEY` in your environment.
+
+### Add tracing (optional)
+
+Evalite can trace Vercel AI SDK calls for better visibility. Wrap your model with `traceAISDKModel`:
+
+```ts
+// inside an eval task using streamText
+import { traceAISDKModel } from "evalite/ai-sdk";
+const result = streamText({
+  model: traceAISDKModel(openai("gpt-4o-mini")),
+  messages,
+});
+```
+
+See the Evalite AI SDK examples for details: [Evalite × Vercel AI SDK](https://www.evalite.dev/examples/ai-sdk).
+
+### LLM‑as‑a‑Judge example
+
+You can score generations with an LLM judge via `createScorer` by prompting a model to grade the output:
+
+```ts
+import { createScorer } from "evalite";
+import { streamText } from "ai";
+import { openai } from "@ai-sdk/openai";
+
+export const JudgeScorer = createScorer({
+  name: "LLM Judge",
+  description: "Grades schema quality (0..1)",
+  scorer: async ({ output }) => {
+    const r = await streamText({
+      model: openai("gpt-4o-mini"),
+      system: "Return ONLY a number 0..1 for quality of the provided schema.",
+      prompt: `Schema JSON:\n${output}`,
+    });
+    const text = await r.text;
+    const score = Number.parseFloat(text.trim());
+    return Number.isFinite(score) ? Math.max(0, Math.min(1, score)) : 0;
+  },
+});
+```
+
+Add `JudgeScorer` to the `scorers: []` array in your eval to record the judgment alongside structural checks.
+
+---
+
 ## Deployment
 
-- Recommended: deploy on Vercel and use Neon Postgres.
 - Set the same environment variables in your hosting provider.
 - Ensure `DATABASE_URL`, `CLERK_*`, and `OPENAI_API_KEY` are configured.
 - The AI builder uses `gpt-4` via the Vercel AI SDK.

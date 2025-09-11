@@ -2,7 +2,7 @@ import { ensureUserExists } from "@/lib/users";
 import { db } from "@/lib/db";
 import { forms } from "@/../db/schema";
 import { auth } from "@/lib/auth";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import Link from "next/link";
 import { togglePublish } from "./actions";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -24,7 +24,11 @@ const Page = async () => {
   const { userId } = await auth();
   if (!userId) return <div className="p-6">Please sign in.</div>;
 
-  const rows = await db.select().from(forms).where(eq(forms.userId, userId));
+  const rows = await db
+    .select()
+    .from(forms)
+    .where(eq(forms.userId, userId))
+    .orderBy(desc(forms.createdAt));
   const hdrs = await headers();
   const host =
     hdrs.get("x-forwarded-host") ?? hdrs.get("host") ?? "localhost:3000";
