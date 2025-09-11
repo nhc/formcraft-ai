@@ -6,8 +6,8 @@ import {
   ConversationContent,
 } from "@/components/ai-elements/conversation";
 import { Message, MessageContent } from "@/components/ai-elements/message";
-import { useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useMemo, useState, useTransition, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Preview } from "./Preview";
 import { saveFormSchema } from "./actions";
 import { strictFormSchema } from "@/lib/form-schema";
@@ -16,6 +16,7 @@ type BuilderProps = { formId: string };
 
 export const Builder = ({ formId }: BuilderProps) => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const {
     completion,
     input,
@@ -73,6 +74,12 @@ export const Builder = ({ formId }: BuilderProps) => {
   type Role = "user" | "assistant";
   const [chat, setChat] = useState<Array<{ role: Role; content: string }>>([]);
   const [isPending, startTransition] = useTransition();
+  const [showEditModal, setShowEditModal] = useState(false);
+
+  useEffect(() => {
+    const isEdit = searchParams.get("edit");
+    if (isEdit === "true") setShowEditModal(true);
+  }, [searchParams]);
 
   const extractHumanisedDescription = (text: string) => {
     const t = (text || "").trim();
@@ -212,6 +219,32 @@ export const Builder = ({ formId }: BuilderProps) => {
         </form>
       </div>
       <div className="rounded-md p-3 bg-muted/30 space-y-3 flex flex-col justify-between border">
+        {showEditModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center">
+            <div
+              className="absolute inset-0 bg-black/50"
+              onClick={() => setShowEditModal(false)}
+            />
+            <div className="relative z-10 w-[90%] max-w-sm rounded-lg border bg-card p-4 shadow-lg">
+              <div className="text-lg font-semibold mb-2">Edit disabled</div>
+              <div className="text-sm text-muted-foreground mb-4">
+                Edit functionality is disabled for this demo.
+              </div>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEditModal(false);
+                    router.push("/dashboard");
+                  }}
+                  className="px-3 py-1.5 border rounded-md"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         <div className="grid gap-2">
           <label className="text-sm font-medium">Form name</label>
           <input

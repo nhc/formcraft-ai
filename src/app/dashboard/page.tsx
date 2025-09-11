@@ -47,7 +47,7 @@ const Page = async () => {
         >
           <button
             type="submit"
-            className="px-4 py-2 rounded-md bg-blue-600 text-white font-semibold flex items-center gap-2"
+            className="px-4 py-2 rounded-md bg-blue-500 text-white font-semibold flex items-center gap-2"
           >
             <FilePlus2 className="h-4 w-4" />
             Create New Form
@@ -78,7 +78,7 @@ const Page = async () => {
                   <TableCell>
                     <Link
                       className="underline"
-                      href={`/dashboard/form/${f.id}`}
+                      href={`/dashboard/form/${f.id}?edit=true`}
                     >
                       {f.name}
                     </Link>
