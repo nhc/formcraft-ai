@@ -10,7 +10,7 @@ AI‑powered form builder and response collection app built with Next.js, Clerk,
 
 ### Features
 
-- **AI form builder**: Chat to describe your form; the AI returns a strict JSON schema. See a [Live Preview](https://formcraft-ai.last20.net/) as the schema streams in.
+- **AI form builder**: Chat to describe your form; the AI returns a strict JSON schema.
 - **Save & manage forms**: Persist schemas, name forms, and manage **publish/unpublish** state.
 - **Public forms**: Share a link (read-only, no auth) that renders inputs from the saved schema and validates required fields.
 - **Responses & analytics**:
