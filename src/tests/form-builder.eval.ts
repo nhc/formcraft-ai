@@ -4,15 +4,33 @@ import { streamText, type ModelMessage } from "ai";
 
 // Using AI SDK directly with tracing per Evalite docs
 
-// Very simple in-process rate limiter: run tasks serially with a delay between
-let __chain: Promise<any> = Promise.resolve();
-const withStagger = async <T>(
-  fn: () => Promise<T>,
-  delayMs = 1500
-): Promise<T> => {
-  const next = __chain.then(fn);
-  __chain = next.then(() => new Promise<void>((r) => setTimeout(r, delayMs)));
-  return next;
+// Lightweight concurrency limiter to avoid API rate limits while preventing long per-test waits
+const MAX_CONCURRENCY = Number(process.env.EVAL_CONCURRENCY ?? 4);
+let active = 0;
+const waitQueue: Array<() => void> = [];
+
+const acquire = async () => {
+  if (active < MAX_CONCURRENCY) {
+    active += 1;
+    return;
+  }
+  await new Promise<void>((resolve) => waitQueue.push(resolve));
+  active += 1;
+};
+
+const release = () => {
+  active = Math.max(0, active - 1);
+  const next = waitQueue.shift();
+  if (next) next();
+};
+
+const withStagger = async <T>(fn: () => Promise<T>): Promise<T> => {
+  await acquire();
+  try {
+    return await fn();
+  } finally {
+    release();
+  }
 };
 
 // Generate 20 diverse prompts covering ambiguity, explicit specs, and variants
@@ -92,7 +110,7 @@ for (const prompt of prompts) {
     task: async (messages) =>
       withStagger(async () => {
         const result = await streamText({
-          model: openai("gpt-4"),
+          model: openai("gpt-4o-mini"),
           messages,
           system: [
             "You are a form-building assistant.",
@@ -106,7 +124,7 @@ for (const prompt of prompts) {
           ].join(" "),
         });
         return await result.text;
-      }, 2000),
+      }),
     scorers: [StructuralScorer],
   });
 }

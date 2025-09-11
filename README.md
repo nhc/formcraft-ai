@@ -4,9 +4,9 @@ AI‑powered form builder and response collection app built with Next.js, Clerk,
 
 [Live Preview](https://formcraft-ai.last20.net/)
 
-[Demo Video]()
+[Demo Video](https://elastic-variraptor-3d6.notion.site/FormCraftAI-Video-26b841949d92807b94dad46579c33819)
 
-[Testing Video]()
+[LLM as a Judge Tests](tests.png)
 
 ### Features
 
